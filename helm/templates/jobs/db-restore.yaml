@@ -13,7 +13,7 @@ spec:
           command:
             - sh
             - -c
-            - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }}; do echo waiting for database; sleep 10; done;
+            - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }} -U {{ tpl .Values.services.initdb.environment.POSTGRES_USER . }}; do echo waiting for database; sleep 10; done;
           resources:
             requests:
               memory: {{ .Values.resources.initcontainers.requests.memory }}

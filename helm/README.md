@@ -271,25 +271,57 @@ Only the database and the object store files need to be moved:
 | Elasticsearch data | PVC `es-data-<release>-elasticsearch-dina-0` | Rebuild the index from the database, no need to copy it over. |
 | Elasticsearch certs | PVC `es-certs-<release>-elasticsearch-dina-0` | Regenerated or reconfigured. |
 
-1. Scale every deployment and statefulset of the old deployment to 0 so nothing is written during the copy.
-
-2. Dump the database with `pg_dumpall` and restore it on the first install, following the 
-[Restore Database Dump](#restore-database-dump-and-reset-user-credentials) steps above.
-
-3. Copy the object store files into the `<subPathPrefix>/object-store-storage` folder of the shared PVC
-
-4. Deploy with the OpenShift and restore override files:
+1. Scale the old deployment down so nothing is written during the copy. Keep `dina-db` running, it is 
+needed for the dump:
 
 ```bash
-helm install dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml -f helm/restore-db.yaml
+oc scale deploy --all --replicas=0
+oc scale sts dina-helm-elasticsearch-dina --replicas=0
 ```
 
-5. Rebuild the Elasticsearch index by using the reindex endpoints. Can be done in the UI as a dina admin.
+2. Dump the database with `pg_dumpall` (see [Restore Database Dump](#restore-database-dump-and-reset-user-credentials)), 
+then scale `dina-db` down too:
 
-6. Check the records and file downloads in the UI before deleting the old PVCs. The object store PVC has 
+```bash
+oc exec dina-helm-dina-db-0 -- pg_dumpall -U pguser > dina_backup.sql
+oc scale sts dina-helm-dina-db --replicas=0
+```
+
+3. Create the folders in the shared PVC and copy the object store files.
+
+4. When switching an existing release in place, the statefulsets need to be deleted first since their 
+`volumeClaimTemplates` cannot be changed. Their old PVCs are kept:
+
+```bash
+oc delete sts dina-helm-dina-db dina-helm-elasticsearch-dina --cascade=orphan
+```
+
+When installing into a new namespace instead, copy the old secrets (`dina-db-secret`, `keycloak-db-secret`, 
+`keycloak-admin-secret`, `elasticsearch-secret` and every `*-datasource-secret` / `*-liquibase-secret`) into it before 
+installing. The restored database keeps the old passwords, so the APIs can't connect if new secrets are generated.
+
+5. Deploy with the OpenShift and restore override files:
+
+```bash
+helm upgrade --install dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml -f helm/restore-db.yaml
+```
+
+While `restore_db` is enabled, all deployments stay at 0 replicas. The `db-restore-job` logs will show a few 
+`already exists` errors (`database "dina"`, `database "template_postgis"`, `schema "tiger"`, `schema "topology"`), 
+these are expected.
+
+6. Once the job is completed, upgrade again without the restore file to start the application:
+
+```bash
+helm upgrade dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml
+```
+
+7. Rebuild the Elasticsearch index by using the reindex endpoints. Can be done in the UI as a dina admin.
+
+8. Check the records and file downloads in the UI before deleting the old PVCs. The object store PVC has 
 `helm.sh/resource-policy: keep`, so Helm will not delete it.
 
-7. Once determined safe to delete, the old volumes can be deleted in OpenShift.
+9. Once determined safe to delete, the old volumes can be deleted in OpenShift.
 
 ### Helm Deployment particularities
 

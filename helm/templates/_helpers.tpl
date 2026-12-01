@@ -39,7 +39,7 @@ Usage: {{ include "dina-helm.build-image-name" .Values.agentapi }}
   command:
     - sh
     - -c
-    - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }}; do echo waiting for database; sleep 10; done;
+    - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }} -U {{ tpl .Values.services.initdb.environment.POSTGRES_USER . }}; do echo waiting for database; sleep 10; done;
   resources:
     {{- toYaml .Values.resources.initcontainers | nindent 4 }}
 {{- end -}}
