@@ -32,7 +32,7 @@ services:
       - "${UI_CUSTOMIZATION_FOLDER_PATH}:/srv/public"
 
   seqdb-api:
-    image: aafcbicoe/seqdb-api:3.0
+    image: aafcbicoe/seqdb-api:3.1
     profiles: ["seqdb_api"]
     environment:
       keycloak.enabled: "true"
