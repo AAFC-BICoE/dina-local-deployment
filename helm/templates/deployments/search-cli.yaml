@@ -93,7 +93,7 @@ spec:
             - name: es-certs
               mountPath: /usr/share/elastic-configurator/certs
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.esCerts.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esCerts") }}
               {{- end }}
       containers:
         - name: search-cli
@@ -152,7 +152,7 @@ spec:
             - name: es-certs
               mountPath: /app/certs
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.esCerts.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esCerts") }}
               {{- end }}
       volumes:
         - name: elastic-pv

@@ -59,7 +59,7 @@ spec:
             - name: postgres-data
               mountPath: /var/lib/postgresql
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.postgres.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "postgres") }}
               {{- end }}
             - name: tmp
               mountPath: /tmp

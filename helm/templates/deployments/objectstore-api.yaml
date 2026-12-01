@@ -125,7 +125,7 @@ spec:
             - name: {{.Values.services.objectstoreapi.storage.volumeName}}
               mountPath: {{ .Values.services.objectstoreapi.environment.dina.fileStorage.root }}
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.objectstore.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "objectstore") }}
               {{- end }}
 
       volumes:

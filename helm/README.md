@@ -250,7 +250,8 @@ securityContextRunAsUser: REPLACE_ME
 
 persistence:
   enabled: false
-  pvcName: REPLACE_ME
+  pvcName: REPLACE_ME # mount name
+  subPathPrefix: REPLACE_ME # instance folder in the PVC, e.g. dina-test
 ```
 
 A full template is provided in `helm/openshift.yaml` (keep the real copy with credentials out of this repo):
@@ -275,7 +276,7 @@ Only the database and the object store files need to be moved:
 2. Dump the database with `pg_dumpall` and restore it on the first install, following the 
 [Restore Database Dump](#restore-database-dump-and-reset-user-credentials) steps above.
 
-3. Copy the object store files into the `object-store-storage` folder of the shared PVC
+3. Copy the object store files into the `<subPathPrefix>/object-store-storage` folder of the shared PVC
 
 4. Deploy with the OpenShift and restore override files:
 

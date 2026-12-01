@@ -126,6 +126,8 @@ persistence:
   enabled: true
   # Existing PVC to mount for every volume below when enabled: false.
   pvcName: ""
+  # Folder for this instance inside the shared PVC (e.g. dina-test), put before every subPath below.
+  subPathPrefix: ""
 
   # object-store-api (/object-store-storage)
   objectstore:

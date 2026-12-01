@@ -54,12 +54,12 @@ spec:
             - name: rabbit-data-pv-1
               mountPath: /var/lib/rabbitmq
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.rabbitmqData.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "rabbitmqData") }}
               {{- end }}
             - name: rabbit-logs-pv
               mountPath: /var/log/rabbitmq
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.rabbitmqLogs.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "rabbitmqLogs") }}
               {{- end }}
             - name: rabbit-plugins
               mountPath: /etc/rabbitmq/enabled_plugins

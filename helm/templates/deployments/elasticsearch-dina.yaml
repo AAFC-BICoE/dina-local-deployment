@@ -95,12 +95,12 @@ spec:
             - name: es-data
               mountPath: /usr/share/elasticsearch/data
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.esData.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esData") }}
               {{- end }}
             - name: es-certs
               mountPath: /usr/share/elasticsearch/config/certs/
               {{- if not .Values.persistence.enabled }}
-              subPath: {{ .Values.persistence.esCerts.subPath }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esCerts") }}
               {{- end }}
             - name: es-scripts
               mountPath: /usr/share/elasticsearch/scripts

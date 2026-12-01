@@ -121,3 +121,12 @@ Existing PVC shared by every volume when persistence.enabled is false.
 {{- define "dina-helm.persistence.pvcName" -}}
 {{- required "persistence.pvcName is required when persistence.enabled is false" .Values.persistence.pvcName -}}
 {{- end -}}
+
+{{/*
+subPath of a volume in the shared PVC, prefixed with persistence.subPathPrefix when set (e.g. dina-test/postgres-data).
+*/}}
+{{- define "dina-helm.persistence.subPath" -}}
+{{- $root := index . 0 -}}
+{{- $subPath := (index $root.Values.persistence (index . 1)).subPath -}}
+{{- with $root.Values.persistence.subPathPrefix }}{{ trimSuffix "/" . }}/{{ end }}{{ $subPath }}
+{{- end -}}
