@@ -9,6 +9,7 @@ spec:
       initContainers:
         - name: check-db
           image: {{ include "dina-helm.build-image-name" .Values.initdb.image | quote }}
+          imagePullPolicy: {{ .Values.initdb.image.pullPolicy | default "IfNotPresent" | quote }}
           command:
             - sh
             - -c
@@ -47,6 +48,7 @@ spec:
       containers:
         - name: restore-db
           image: {{ include "dina-helm.build-image-name" .Values.initdb.image | quote }}
+          imagePullPolicy: {{ .Values.initdb.image.pullPolicy | default "IfNotPresent" | quote }}
           env:
           # Database Connection:
           - name: POSTGRES_HOST
