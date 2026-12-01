@@ -253,6 +253,43 @@ persistence:
   pvcName: REPLACE_ME
 ```
 
+A full template is provided in `helm/openshift.yaml` (keep the real copy with credentials out of this repo):
+
+```bash
+helm install dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml
+```
+
+#### Migrating existing data to the shared PVC
+
+Only the database and the object store files need to be moved:
+
+| Data | Previous location | Action |
+|---|---|---|
+| PostgreSQL (all modules + Keycloak) | PVC `postgres-data-<release>-dina-db-0` | Dump database and restore |
+| Object store files | PVC `<release>-object-store-pvc` | Copy files over to new directory |
+| Elasticsearch data | PVC `es-data-<release>-elasticsearch-dina-0` | Rebuild the index from the database, no need to copy it over. |
+| Elasticsearch certs | PVC `es-certs-<release>-elasticsearch-dina-0` | Regenerated or reconfigured. |
+
+1. Scale every deployment and statefulset of the old deployment to 0 so nothing is written during the copy.
+
+2. Dump the database with `pg_dumpall` and restore it on the first install, following the 
+[Restore Database Dump](#restore-database-dump-and-reset-user-credentials) steps above.
+
+3. Copy the object store files into the `object-store-storage` folder of the shared PVC
+
+4. Deploy with the OpenShift and restore override files:
+
+```bash
+helm install dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml -f helm/restore-db.yaml
+```
+
+5. Rebuild the Elasticsearch index by using the reindex endpoints. Can be done in the UI as a dina admin.
+
+6. Check the records and file downloads in the UI before deleting the old PVCs. The object store PVC has 
+`helm.sh/resource-policy: keep`, so Helm will not delete it.
+
+7. Once determined safe to delete, the old volumes can be deleted in OpenShift.
+
 ### Helm Deployment particularities
 
 * DINA modules all have their own init-container to initialize the database
