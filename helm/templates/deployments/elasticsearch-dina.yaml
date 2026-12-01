@@ -73,12 +73,6 @@ spec:
               containerPort: 9200
             - name: internal
               containerPort: 9300
-          {{- if .Values.global.environment.securityContext.enabled }}
-          securityContext:
-            capabilities:
-              add: ["IPC_LOCK"]
-            runAsUser: 1000
-          {{- end }}
           readinessProbe:
             tcpSocket:
               port: 9200
