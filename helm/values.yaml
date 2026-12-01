@@ -447,7 +447,6 @@ services:
             max_file_size: 1GB
             max_request_size: 1GB
     storage:
-      accessModes: ReadWriteOnce
       volumeName: object-store-volume
 
   keycloak:
@@ -605,7 +604,6 @@ resources:
       cpu: 500m
       memory: 1024M
   objectstoreapi:
-    storage_limit_gb: 2
     requests:
       cpu: 80m
       memory: 256Mi

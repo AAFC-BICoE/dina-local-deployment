@@ -53,16 +53,31 @@ spec:
           volumeMounts:
             - name: rabbit-data-pv-1
               mountPath: /var/lib/rabbitmq
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ .Values.persistence.rabbitmqData.subPath }}
+              {{- end }}
             - name: rabbit-logs-pv
               mountPath: /var/log/rabbitmq
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ .Values.persistence.rabbitmqLogs.subPath }}
+              {{- end }}
             - name: rabbit-plugins
               mountPath: /etc/rabbitmq/enabled_plugins
               subPath: enabled_plugins
       volumes:
+        {{- if .Values.persistence.enabled }}
         - name: rabbit-data-pv-1
           emptyDir: {}
         - name: rabbit-logs-pv
           emptyDir: {}
+        {{- else }}
+        - name: rabbit-data-pv-1
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+        - name: rabbit-logs-pv
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+        {{- end }}
         - name: rabbit-plugins
           configMap:
             name: rabbitmq-plugins-conf

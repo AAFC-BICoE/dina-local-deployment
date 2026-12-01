@@ -58,6 +58,9 @@ spec:
           volumeMounts:
             - name: postgres-data
               mountPath: /var/lib/postgresql
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ .Values.persistence.postgres.subPath }}
+              {{- end }}
             - name: tmp
               mountPath: /tmp
           name: dina-db
@@ -72,13 +75,20 @@ spec:
         - emptyDir:
             sizeLimit: 16Mi
           name: tmp
+        {{- if not .Values.persistence.enabled }}
+        - name: postgres-data
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+        {{- end }}
+  {{- if .Values.persistence.enabled }}
   volumeClaimTemplates:
   - metadata:
       name: postgres-data
     spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: {{ .Values.global.environment.storageClass }}
+      accessModes: [ {{ .Values.persistence.postgres.accessMode | quote }} ]
+      storageClassName: {{ .Values.persistence.postgres.storageClassName | default .Values.global.environment.storageClass }}
       resources:
         requests:
-          storage: 2Gi
+          storage: {{ .Values.persistence.postgres.size }}
+  {{- end }}
 status: {}

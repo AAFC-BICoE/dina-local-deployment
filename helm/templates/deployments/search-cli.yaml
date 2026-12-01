@@ -92,6 +92,9 @@ spec:
               mountPath: /usr/share/elastic-configurator/settings
             - name: es-certs
               mountPath: /usr/share/elastic-configurator/certs
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ .Values.persistence.esCerts.subPath }}
+              {{- end }}
       containers:
         - name: search-cli
           {{- with .Values.searchcli.image }}
@@ -148,6 +151,9 @@ spec:
           volumeMounts:
             - name: es-certs
               mountPath: /app/certs
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ .Values.persistence.esCerts.subPath }}
+              {{- end }}
       volumes:
         - name: elastic-pv
           configMap:
@@ -171,4 +177,8 @@ spec:
               path: dina_collecting_event_index_settings.json
         - name: es-certs
           persistentVolumeClaim:
+            {{- if .Values.persistence.enabled }}
             claimName: es-certs-{{ .Values.app.name }}-elasticsearch-dina-0
+            {{- else }}
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+            {{- end }}

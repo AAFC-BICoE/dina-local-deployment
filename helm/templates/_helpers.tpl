@@ -113,3 +113,11 @@ Usage: {{ include "dina-helm.build-image-name" .Values.agentapi }}
   resources:
     {{- toYaml $root.Values.resources.initcontainers | nindent 4 }}
 {{- end -}}
+
+
+{{/*
+Existing PVC shared by every volume when persistence.enabled is false.
+*/}}
+{{- define "dina-helm.persistence.pvcName" -}}
+{{- required "persistence.pvcName is required when persistence.enabled is false" .Values.persistence.pvcName -}}
+{{- end -}}
