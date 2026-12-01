@@ -8,7 +8,7 @@
 
 include::developer_environment.adoc[]
 
-include::wsl2.adoc[]
+include::wsl.adoc[]
 
 include::ui_development.adoc[]
 
@@ -23,6 +23,8 @@ include::api_testing.adoc[]
 include::wiremock.adoc[]
 
 include::postgres.adoc[]
+
+include::object_storage.adoc[]
 
 include::messaging.adoc[]
 

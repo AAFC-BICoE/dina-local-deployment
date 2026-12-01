@@ -2,6 +2,8 @@
 
 # Minio data folder
 minio-data/*
+# Object-store FS mode storage (bind mount)
+object-store-data
 certs/*.pem
 keycloak-data
 rabbitmq-data
@@ -17,3 +19,6 @@ GRDI Test.bru
 
 # DINA DB Data
 dina-db-data/*
+
+# Agent Scripts node_modules
+**/node_modules/*

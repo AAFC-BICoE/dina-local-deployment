@@ -36,9 +36,6 @@ The `DINA_MODULES` section defines which containers you wish to run.
 |export_api
 |Starts the Export API service, which handles data export requests and generation.
 
-|loan_transaction_api
-|Starts the Loan Transaction API service, which manages loans and transactions of specimens.
-
 |kibana
 |Starts the Kibana dashboard. useful for visualizing data in Elasticsearch.
 
@@ -63,7 +60,7 @@ The `DINA_CONFIGS` section defines which docker-compose configuration files to i
 |Required. Defines the core services, networks and volumes for a local development environment. This is where you can see each specific version of services used for local deployment.
 
 |docker-compose.dev.yml
-|Optional. Enables hot-reloading for the dina-ui service. Useful for frontend development.
+|Optional. Enables hot-reloading for the dina-ui service. Useful for frontend development. Also limits the api modules to 5 Tomcat request threads instead of the Spring Boot default of 200. Change the value in `x-tomcat-threads` at the top of the file.
 
 |docker-compose.debug.yml
 |Optional. Opens remote debugging ports on the Java containers. Enable this to attach a debugger from your IDE.
@@ -96,15 +93,21 @@ This will start all the selected configuration and follow the logs in your termi
 
 == Accessing the Application
 
-After all the components have finished initializing, the UI will be available at `http://dina.local/`. By default, the following users are included:
+After all the components have finished initializing, the UI will be available at `https://dina.local/`. By default, the following users are included:
 
-* `cnc-su`: `super-user` in the `cnc` group
-* `cnc-user`: a `user` in the `cnc` group
-* `cnc-guest`: a `guest` in the `cnc` group
-* `cnc-ro`: a `read-only` user in the `cnc` group
+* `dina-su`: `super-user` in the `dina` group
+* `dina-user`: a `user` in the `dina` group
+* `dina-guest`: a `guest` in the `dina` group
+* `dina-ro`: a `read-only` user in the `dina` group
+* `ccfc-su`: `super-user` in the `ccfc` group
+* `dao-su`: `super-user` in the `dao` group
 * `dina-admin`: a `dina-admin` in the `aafc` group
 
 The password is the same as the username for all users.
+
+Note: Keycloak only imports these users when the `keycloak-data` folder is empty, and `.env` is only created when it doesn't exist. 
+
+If you started the stack before the `cnc-*` users were renamed to `dina-*`, stop it, delete `keycloak-data` (`sudo rm -rf keycloak-data`, which also deletes users added in Keycloak) and set `DINA_HTTP_DEFAULT_SU_USERNAME` and `DINA_HTTP_DEFAULT_SU_PASSWORD` to `dina-su` in `.env`.
 
 == Stopping the Stack
 
