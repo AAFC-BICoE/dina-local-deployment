@@ -21,6 +21,11 @@ spec:
       labels:
         app: {{ .Values.app.name }}-search-ws
     spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      {{- if .Values.securityContextRunAsUser }}
+      securityContext:
+        runAsUser: {{ .Values.securityContextRunAsUser }}
+      {{- end }}
       containers:
         - name: search-ws
           {{- with .Values.searchws.image }}
@@ -67,7 +72,14 @@ spec:
           volumeMounts:
             - name: es-certs
               mountPath: /app/certs
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esCerts") }}
+              {{- end }}
       volumes:
         - name: es-certs
           persistentVolumeClaim:
+            {{- if .Values.persistence.enabled }}
             claimName: es-certs-{{ .Values.app.name }}-elasticsearch-dina-0
+            {{- else }}
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+            {{- end }}

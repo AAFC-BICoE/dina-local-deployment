@@ -15,6 +15,11 @@ spec:
       labels:
         app: {{ .Values.app.name }}-elasticsearch-dina
     spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      {{- if .Values.securityContextRunAsUser }}
+      securityContext:
+        runAsUser: {{ .Values.securityContextRunAsUser }}
+      {{- end }}
       containers:
         - name: elasticsearch-dina
           {{- with .Values.elasticsearchdina.image }}
@@ -68,12 +73,6 @@ spec:
               containerPort: 9200
             - name: internal
               containerPort: 9300
-          {{- if .Values.global.environment.securityContext.enabled }}
-          securityContext:
-            capabilities:
-              add: ["IPC_LOCK"]
-            runAsUser: 1000
-          {{- end }}
           readinessProbe:
             tcpSocket:
               port: 9200
@@ -89,8 +88,14 @@ spec:
           volumeMounts:
             - name: es-data
               mountPath: /usr/share/elasticsearch/data
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esData") }}
+              {{- end }}
             - name: es-certs
               mountPath: /usr/share/elasticsearch/config/certs/
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esCerts") }}
+              {{- end }}
             - name: es-scripts
               mountPath: /usr/share/elasticsearch/scripts
       volumes:
@@ -101,21 +106,31 @@ spec:
             items:
             - key: entrypoint.sh
               path: entrypoint.sh
+        {{- if not .Values.persistence.enabled }}
+        - name: es-data
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+        - name: es-certs
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+        {{- end }}
+  {{- if .Values.persistence.enabled }}
   volumeClaimTemplates:
   - metadata:
       name: es-data
     spec:
-      accessModes: [ "ReadWriteOnce" ]
-      storageClassName: {{ .Values.global.environment.storageClass }}
+      accessModes: [ {{ .Values.persistence.esData.accessMode | quote }} ]
+      storageClassName: {{ .Values.persistence.esData.storageClassName | default .Values.global.environment.storageClass }}
       resources:
         requests:
-          storage: 1Gi
+          storage: {{ .Values.persistence.esData.size }}
   - metadata:
       name: es-certs
     spec:
-      accessModes: [ "ReadWriteMany" ]
-      storageClassName: {{ .Values.global.environment.storageClassRWX }}
+      accessModes: [ {{ .Values.persistence.esCerts.accessMode | quote }} ]
+      storageClassName: {{ .Values.persistence.esCerts.storageClassName | default .Values.global.environment.storageClassRWX }}
       resources:
         requests:
-          storage: 10Mi
+          storage: {{ .Values.persistence.esCerts.size }}
+  {{- end }}
 status: {}
