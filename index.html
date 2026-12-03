@@ -540,6 +540,7 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#_dev_user">12.1. Dev User</a></li>
 <li><a href="#_reset_users_and_groups">12.2. Reset Users and Groups</a></li>
 <li><a href="#_settings">12.3. Settings</a></li>
+<li><a href="#_upgrading_an_existing_install_to_keycloak_26">12.4. Upgrading an existing install to Keycloak 26</a></li>
 </ul>
 </li>
 <li><a href="#_local_certificates_2">13. Local certificates</a>
@@ -2356,6 +2357,23 @@ If there&#8217;s still no output, Keycloak failed to start. Look for <code>ERROR
 <p>The main reason for having the admin console on a different hostname is to simplify the rules for not exposing it.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_upgrading_an_existing_install_to_keycloak_26">12.4. Upgrading an existing install to Keycloak 26</h3>
+<div class="paragraph">
+<p>New installs get the Keycloak 26 realm settings from the realm import. An existing realm is not re-imported, so until the migration script runs, user-api <code>/user</code> and <code>/group</code> return 500 and the Users and Groups pages show an error.</p>
+</div>
+<div class="paragraph">
+<p>Back up the Keycloak database, then run the script once against the running Keycloak container:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-shell hljs" data-lang="shell">docker exec -i dina-local-deployment-keycloak-1 bash -s -- dina &lt; keycloak/migrate-realm-keycloak-26.sh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>See <code>docs/keycloak-26-upgrade.md</code> for what the script changes and the Helm command.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -3015,7 +3033,7 @@ to be true.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 19:51:47 UTC
+Last updated 2026-12-03 20:04:40 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
