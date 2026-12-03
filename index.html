@@ -538,7 +538,8 @@ body.book #toc,body.book #preamble,body.book h1.sect0,body.book .sect1>h2{page-b
 <li><a href="#_keycloak">12. Keycloak</a>
 <ul class="sectlevel2">
 <li><a href="#_dev_user">12.1. Dev User</a></li>
-<li><a href="#_settings">12.2. Settings</a></li>
+<li><a href="#_reset_users_and_groups">12.2. Reset Users and Groups</a></li>
+<li><a href="#_settings">12.3. Settings</a></li>
 </ul>
 </li>
 <li><a href="#_local_certificates_2">13. Local certificates</a>
@@ -1646,10 +1647,10 @@ DINA_CONFIGS+=('docker-compose.dev.yml')
 <p>The password is the same as the username for all users.</p>
 </div>
 <div class="paragraph">
-<p>Note: Keycloak only imports these users when the <code>keycloak-data</code> folder is empty, and <code>.env</code> is only created when it doesn&#8217;t exist.</p>
+<p>Note: Keycloak only imports these users when the <code>keycloak-data</code> folder is empty, and <code>.env</code> is only created when it doesn&#8217;t exist. To import the users again, see <a href="#_reset_users_and_groups">Reset Users and Groups</a>.</p>
 </div>
 <div class="paragraph">
-<p>If you started the stack before the <code>cnc-<strong></code> users were renamed to <code>dina-</strong></code>, stop it, delete <code>keycloak-data</code> (<code>sudo rm -rf keycloak-data</code>, which also deletes users added in Keycloak) and set <code>DINA_HTTP_DEFAULT_SU_USERNAME</code> and <code>DINA_HTTP_DEFAULT_SU_PASSWORD</code> to <code>dina-su</code> in <code>.env</code>.</p>
+<p>If you started the stack before the <code>cnc-*</code> users were renamed to <code>dina-*</code>, set <code>DINA_HTTP_DEFAULT_SU_USERNAME</code> and <code>DINA_HTTP_DEFAULT_SU_PASSWORD</code> to <code>dina-su</code> in <code>.env</code>. Then run the <a href="#_reset_users_and_groups">Keycloak reset</a> once.</p>
 </div>
 </div>
 <div class="sect2">
@@ -2269,7 +2270,82 @@ the settings are applied, by default it is applied to all.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_settings">12.2. Settings</h3>
+<h3 id="_reset_users_and_groups">12.2. Reset Users and Groups</h3>
+<div class="paragraph">
+<p>Keycloak only imports the users and groups from <code>keycloak/keycloak-dina-starter-realm.json</code> when its database (<code>keycloak-data</code>) is empty.
+The reset script empties that database. Use it to:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>pick up changes to the realm file.</p>
+</li>
+<li>
+<p>undo changes made to users and groups while testing.</p>
+</li>
+<li>
+<p>start Keycloak again after switching to a branch that uses an older Keycloak version. Keycloak can&#8217;t open a database
+written by a newer version, and its logs show <code>Validation Failed</code> followed by <code>changesets check sum</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Warning: A reset deletes everything stored in Keycloak. This includes users you added and any changes to passwords,
+groups, roles, group labels or the agent linked to a user, whether they were made in the Keycloak admin console or the DINA UI.
+They go back to what the realm file defines.
+The users are recreated with new IDs, so their saved searches and UI preferences no longer show up.
+Data stored by the DINA modules (for example records in <code>dina-db</code> and files in <code>object-store-data</code>) is not changed.</p>
+</div>
+<div class="paragraph">
+<p>The reset doesn&#8217;t change <code>.env</code>. If the realm file renames the user set in <code>DINA_HTTP_DEFAULT_SU_USERNAME</code>
+(for example from <code>cnc-su</code> to <code>dina-su</code>), update <code>DINA_HTTP_DEFAULT_SU_USERNAME</code> and <code>DINA_HTTP_DEFAULT_SU_PASSWORD</code>
+in <code>.env</code> first.</p>
+</div>
+<div class="paragraph">
+<p>Run the reset script, then start the stack:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">./keycloak/reset-keycloak.sh
+./start_stop_dina.sh up -d</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The script asks for confirmation before it deletes anything. Add <code>-y</code> to skip the question.
+It works whether the stack is running or stopped, and only removes the <code>keycloak</code> and <code>keycloak-db</code> containers.</p>
+</div>
+<div class="paragraph">
+<p>Don&#8217;t add service names to that <code>up</code> command. The reset removes the Keycloak containers, and an <code>up</code> that only names
+other services doesn&#8217;t start them again.</p>
+</div>
+<div class="paragraph">
+<p>If the DINA UI is open in your browser, reload the page and log in again.</p>
+</div>
+<div class="paragraph">
+<p>To confirm the import, wait for Keycloak to start, then run:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">./start_stop_dina.sh logs keycloak | grep "Realm 'dina'" | tail -n 1</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>Realm 'dina' imported</code>: the users and groups were imported.</p>
+</li>
+<li>
+<p><code>Realm 'dina' already exists. Import skipped</code>: the database wasn&#8217;t reset.</p>
+</li>
+<li>
+<p>No output: Keycloak is still starting. Wait a little longer and run the command again.
+If there&#8217;s still no output, Keycloak failed to start. Look for <code>ERROR</code> in <code>./start_stop_dina.sh logs keycloak</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_settings">12.3. Settings</h3>
 <div class="paragraph">
 <p>Traefik is responsible for TLS termination so Keycloak is configured with <code>KC_PROXY: edge</code>.</p>
 </div>
@@ -2939,7 +3015,7 @@ to be true.</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Last updated 2026-12-03 14:35:25 UTC
+Last updated 2026-12-03 19:51:47 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
