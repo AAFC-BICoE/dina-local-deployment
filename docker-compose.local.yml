@@ -112,7 +112,7 @@ services:
         condition: service_completed_successfully
 
   dina-user-api:
-    image: aafcbicoe/dina-user-api:1.0
+    image: aafcbicoe/dina-user-api:1.1
     profiles: ["user_api"]
     mem_limit: 512m
     environment:
