@@ -17,31 +17,31 @@ collectionapi:
   image:
     registry: docker.io
     repository: aafcbicoe/natural-history-collection-api
-    tag: "1.1"
+    tag: "1.3"
     pullPolicy: IfNotPresent
 dinaexportapi:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-export-api
-    tag: "0.29"
+    tag: "1.0"
     pullPolicy: IfNotPresent
 dinaui:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-ui
-    tag: "0.235.1"
+    tag: "0.237.0"
     pullPolicy: IfNotPresent
 dinauserapi:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-user-api
-    tag: "1.0"
+    tag: "1.1"
     pullPolicy: IfNotPresent
 objectstoreapi:
   image:
     registry: docker.io
     repository: aafcbicoe/object-store-api
-    tag: "2.0"
+    tag: "2.1"
     pullPolicy: IfNotPresent
 keycloak:
   image:
@@ -73,19 +73,19 @@ searchcli:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-search-cli
-    tag: "0.59"
+    tag: "1.1"
     pullPolicy: IfNotPresent
 searchws:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-search-ws
-    tag: "0.59"
+    tag: "1.1"
     pullPolicy: IfNotPresent
 seqdbapi:
   image:
     registry: docker.io
     repository: aafcbicoe/seqdb-api
-    tag: "3.0"
+    tag: "3.1"
     pullPolicy: IfNotPresent
 rabbitmq:
   image:
