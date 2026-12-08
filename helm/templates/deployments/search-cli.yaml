@@ -169,7 +169,7 @@ spec:
             - key: dina_collecting_event_index_settings.json
               path: dina_collecting_event_index_settings.json
             - key: dina_molecular_analysis_run_item_index_settings.json
-              path: seqdb-index/dina_molecular_analysis_run_item_index_settings.json
+              path: dina_molecular_analysis_run_item_index_settings.json
         - name: es-certs
           persistentVolumeClaim:
             claimName: es-certs-{{ .Values.app.name }}-elasticsearch-dina-0

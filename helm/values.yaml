@@ -466,7 +466,7 @@ services:
       DINA_COLLECTING_EVENT_INDEX_NAME: dina_collecting_event_index
       DINA_COLLECTING_EVENT_INDEX_SETTINGS_FILE: /usr/share/elastic-configurator/settings/dina_collecting_event_index_settings.json
       DINA_MOLECULAR_ANALYSIS_RUN_ITEM_INDEX_NAME: dina_molecular_analysis_run_item_index
-      DINA_MOLECULAR_ANALYSIS_RUN_ITEM_INDEX_SETTINGS_FILE: /usr/share/elastic-configurator/settings/seqdb-index/dina_molecular_analysis_run_item_index_settings.json
+      DINA_MOLECULAR_ANALYSIS_RUN_ITEM_INDEX_SETTINGS_FILE: /usr/share/elastic-configurator/settings/dina_molecular_analysis_run_item_index_settings.json
   dinadb:
     environment:
       POSTGRES_DB: "{{ .Values.global.environment.config.keycloak.db_name }}"

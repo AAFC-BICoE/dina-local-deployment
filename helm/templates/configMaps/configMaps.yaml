@@ -53,7 +53,6 @@ data:
 {{ (.Files.Glob "config/elastic-configurator/object-store-index/*").AsConfig | indent 2 }}
 {{ (.Files.Glob "config/elastic-configurator/collection-index/*").AsConfig | indent 2 }}
 {{ (.Files.Glob "config/elastic-configurator/storage-index/*").AsConfig | indent 2 }}
-{{ (.Files.Glob "config/elastic-configurator/seqdb-index/*").AsConfig | indent 2 }}
 ---
 apiVersion: v1
 kind: ConfigMap
