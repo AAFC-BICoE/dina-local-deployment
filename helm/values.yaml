@@ -73,13 +73,13 @@ searchcli:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-search-cli
-    tag: "1.1"
+    tag: "0.59"
     pullPolicy: IfNotPresent
 searchws:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-search-ws
-    tag: "1.1"
+    tag: "0.59"
     pullPolicy: IfNotPresent
 seqdbapi:
   image:
