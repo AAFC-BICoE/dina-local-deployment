@@ -21,6 +21,8 @@ spec:
       labels:
         app: {{ .Values.app.name }}-search-cli
     spec:
+      # Stops Services in the namespace (e.g. "elasticsearch") from injecting env vars
+      enableServiceLinks: false
       serviceAccountName: {{ .Values.serviceAccountName }}
       {{- if .Values.securityContextRunAsUser }}
       securityContext:
