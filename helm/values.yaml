@@ -54,8 +54,7 @@ elasticsearchdina:
     registry: docker.elastic.co
     repository: elasticsearch/elasticsearch
     # Upgrade in steps: 8.18.x -> 8.19.x -> 9.2.8, see docs/elasticsearch-9-upgrade.md
-    # tag: "9.2.8"
-    tag: "8.19.8"
+    tag: "9.2.8"
     pullPolicy: IfNotPresent
 elasticconfigurator:
   image:
@@ -73,13 +72,13 @@ searchcli:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-search-cli
-    tag: "0.59"
+    tag: "1.1"
     pullPolicy: IfNotPresent
 searchws:
   image:
     registry: docker.io
     repository: aafcbicoe/dina-search-ws
-    tag: "0.59"
+    tag: "1.1"
     pullPolicy: IfNotPresent
 seqdbapi:
   image:
