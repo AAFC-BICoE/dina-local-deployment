@@ -22,7 +22,14 @@ fi
 
 # Check if output file exists
 if [ -f "$OUTPUT_FILE" ]; then
-    echo "Output file '$OUTPUT_FILE' already exists. Skipping secret generation."
+    # Warn about keys in the example that the output file is missing (different values are fine).
+    keys() { sed -nE 's/^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*)[[:space:]]*=.*/\1/p' "$1" | sort -u; }
+    missing=$(comm -23 <(keys "$INPUT_FILE") <(keys "$OUTPUT_FILE"))
+    if [ -n "$missing" ]; then
+        echo -e "\033[31mWARNING:\033[0m $OUTPUT_FILE is missing these keys from $INPUT_FILE:"
+        echo "$missing" | sed $'s/.*/  \033[31m&\033[0m/'
+        echo "Copy them from $INPUT_FILE into $OUTPUT_FILE."
+    fi
     exit 0
 fi
 

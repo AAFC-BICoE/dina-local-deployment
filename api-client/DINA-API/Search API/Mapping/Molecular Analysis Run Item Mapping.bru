@@ -1,0 +1,19 @@
+meta {
+  name: Molecular Analysis Run Item Mapping
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/search-api/search-ws/mapping?indexName=dina_molecular_analysis_run_item_index
+  body: none
+  auth: inherit
+}
+
+params:query {
+  indexName: dina_molecular_analysis_run_item_index
+}
+
+headers {
+  Content-Type: application/json
+}
