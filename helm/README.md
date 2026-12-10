@@ -66,6 +66,31 @@ To remove the chart:
 
 `helm uninstall dina-helm`
 
+### LDAP Federation Support (optional)
+
+To let users log in to Keycloak with an LDAP account:
+
+1. Put the LDAP server's CA certificate (`.pem`) in `helm/config/keycloak-certificates`.
+
+2. In your override values file, set `global.environment.config.keycloak.ldap.enabled: true`. Check `username_attribute`: it becomes the Keycloak username, so keep it matching the existing usernames.
+
+Here is an example of what your override file can include:
+
+```yaml
+global:
+  environment:
+    config:
+      keycloak:
+        ldap:
+          enabled: true
+          provider_name: ldap-example
+          connection_url: ldaps://ldap.example.org
+          users_dn: cn=users,cn=accounts,dc=example,dc=org
+          username_attribute: mail
+```
+
+3. `helm upgrade dina-helm ./helm -f helm/values.yaml -f helm/ldap-values-override.yaml`. The `keycloak-ldap` Job adds an LDAP provider named `provider_name` to the `dina` realm. It does nothing if a provider with that name already exists, so change an existing provider in the admin console (under User federation).
+
 
 ### Deploying chart in OKD environment or alternative environments.
 

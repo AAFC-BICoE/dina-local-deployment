@@ -3,7 +3,7 @@ kind: ConfigMap
 metadata:
   name: scripts-configmap
 data:
-{{ (.Files.Glob "config/scripts/skipPostGisExtensions.sh").AsConfig | indent 2 }}
+{{ (.Files.Glob "config/scripts/*.sh").AsConfig | indent 2 }}
 ---
 apiVersion: v1
 kind: ConfigMap

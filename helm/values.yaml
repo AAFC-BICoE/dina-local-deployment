@@ -206,6 +206,9 @@ global:
         keycloak_admin_password:
         keycloak_proxy_headers: xforwarded
         keycloak_http_enabled: true
+        # See "LDAP Federation Support" in helm/README.md.
+        ldap:
+          enabled: false
       collection_api:
         label: collection-api
         service: collection-api-service
