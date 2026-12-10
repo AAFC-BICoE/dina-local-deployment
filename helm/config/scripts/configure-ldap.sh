@@ -20,7 +20,7 @@
 #   LDAP_PROVIDER_NAME        name shown under User federation, e.g. ldap-example
 #   LDAP_CONNECTION_URL       e.g. ldaps://ldap.example.org
 #   LDAP_USERS_DN             where the user accounts are, e.g. cn=users,cn=accounts,dc=example,dc=org
-#   LDAP_USERNAME_ATTRIBUTE   LDAP attribute used as the Keycloak username, e.g. mail
+#   LDAP_USERNAME_ATTRIBUTE   LDAP attribute users log in with (becomes the Keycloak username), e.g. uid
 set -euo pipefail
 
 # kcadm (Keycloak's admin command line tool) saves its login in $HOME. On OpenShift the pod runs as 
@@ -65,9 +65,9 @@ SETTINGS=(
   -s 'config.searchScope=["1"]'
   -s "config.usernameLDAPAttribute=[\"$LDAP_USERNAME_ATTRIBUTE\"]"
   -s 'config.rdnLDAPAttribute=["uid"]'
-  -s 'config.uuidLDAPAttribute=["ipaUniqueID"]'
-  -s 'config.userObjectClasses=["inetOrgPerson"]'
-  -s 'config.pagination=["true"]'
+  -s 'config.uuidLDAPAttribute=["uid"]'
+  -s 'config.userObjectClasses=["inetOrgPerson, organizationalPerson"]'
+  -s 'config.pagination=["false"]'
   -s 'config.editMode=["READ_ONLY"]'
   -s 'config.importEnabled=["true"]'
   -s 'config.syncRegistrations=["true"]'

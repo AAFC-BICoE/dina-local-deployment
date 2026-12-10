@@ -86,7 +86,7 @@ global:
           provider_name: ldap-example
           connection_url: ldaps://ldap.example.org
           users_dn: cn=users,cn=accounts,dc=example,dc=org
-          username_attribute: mail
+          username_attribute: uid
 ```
 
 3. `helm upgrade dina-helm ./helm -f helm/values.yaml -f helm/ldap-values-override.yaml`. The `keycloak-ldap` Job adds an LDAP provider named `provider_name` to the `dina` realm. It does nothing if a provider with that name already exists, so change an existing provider in the admin console (under User federation).
