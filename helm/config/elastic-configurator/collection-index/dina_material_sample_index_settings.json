@@ -9,7 +9,7 @@
   "mappings": {
     "_meta" : {
       "version" : {
-        "number" : "2.10"
+        "number" : "2.11"
       }
     },
     "date_detection": true,
