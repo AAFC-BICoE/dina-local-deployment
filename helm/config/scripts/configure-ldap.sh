@@ -72,10 +72,16 @@ SETTINGS=(
   -s 'config.importEnabled=["true"]'
   -s 'config.syncRegistrations=["true"]'
   -s 'config.trustEmail=["false"]'
+  -s 'config.fullSyncPeriod=["-1"]' # -1 = Off (setting stores how often to sync, in seconds)
+  -s 'config.changedSyncPeriod=["-1"]' # -1 = Off (setting stores how often to sync, in seconds)
 )
 
 # Keycloak also adds its default mappers (username, email, first name, last name) on creation.
 echo "Creating LDAP provider $NAME (username attribute: $LDAP_USERNAME_ATTRIBUTE)"
-$KCADM create components -r "$REALM" "${SETTINGS[@]}"
+PROVIDER_ID=$($KCADM create components -r "$REALM" "${SETTINGS[@]}" -i)
+
+# The default "first name" mapper reads cn (the full name), so read the first name from givenName instead.
+FIRST_NAME_MAPPER_ID=$($KCADM get components -r "$REALM" -q parent="$PROVIDER_ID" -q name="first name" --fields id --format csv --noquotes)
+$KCADM update "components/$FIRST_NAME_MAPPER_ID" -r "$REALM" -s 'config."ldap.attribute"=["givenName"]'
 
 echo "User federation created for $NAME."
