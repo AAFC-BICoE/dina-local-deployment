@@ -31,7 +31,7 @@ steps:
 
     docker run --rm \
       -v $(System.DefaultWorkingDirectory):/work \
-      aquasec/trivy:0.76.1 image \
+      aquasec/trivy:0.77.0 image \
       --input /work/image.tar \
       --pkg-types os \
       --severity HIGH,CRITICAL \
