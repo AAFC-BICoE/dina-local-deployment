@@ -434,6 +434,10 @@ services:
         type: single-node
       action:
         auto_create_index: false
+      ingest:
+        geoip:
+          downloader:
+            enabled: false
     ulimits:
       memlock:
         soft: -1

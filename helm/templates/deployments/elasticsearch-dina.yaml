@@ -63,6 +63,8 @@ spec:
               value: {{ .Values.services.elasticsearchdina.environment.discovery.type }}
             - name: action.auto_create_index
               value: {{ .Values.services.elasticsearchdina.environment.action.auto_create_index | quote }}
+            - name: ingest.geoip.downloader.enabled
+              value: {{ .Values.services.elasticsearchdina.environment.ingest.geoip.downloader.enabled | quote }}
           ports:
             - name: http
               containerPort: 9200
