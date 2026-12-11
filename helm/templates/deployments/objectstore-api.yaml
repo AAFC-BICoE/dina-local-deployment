@@ -1,3 +1,4 @@
+{{- if .Values.persistence.enabled }}
 # Persistent Volume Claim
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -6,14 +7,15 @@ metadata:
   annotations:
     helm.sh/resource-policy: keep
 spec:
-  accessModes: 
-  - {{ .Values.services.objectstoreapi.storage.accessModes }}
-  storageClassName: {{ .Values.global.environment.storageClass }}
+  accessModes:
+  - {{ .Values.persistence.objectstore.accessMode }}
+  storageClassName: {{ .Values.persistence.objectstore.storageClassName | default .Values.global.environment.storageClass }}
   resources:
     requests:
-      storage: {{ .Values.resources.objectstoreapi.storage_limit_gb }}Gi
+      storage: {{ .Values.persistence.objectstore.size }}
 
 ---
+{{- end }}
 
 apiVersion: apps/v1
 kind: Deployment
@@ -38,6 +40,11 @@ spec:
       labels:
         app: {{ .Values.app.name }}-{{ .Values.global.environment.config.objectstore_api.label }}
     spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      {{- if .Values.securityContextRunAsUser }}
+      securityContext:
+        runAsUser: {{ .Values.securityContextRunAsUser }}
+      {{- end }}
       initContainers:
         {{- include "dina-helm.initContainer.checkDb" . | nindent 8 }}
         {{- include "dina-helm.initContainer.initDb" (dict "root" . "serviceKey" "objectstoreapi" "environmentKey" "objectstore_api" "shortName" "object_store") | nindent 8 }}
@@ -117,10 +124,17 @@ spec:
           volumeMounts:
             - name: {{.Values.services.objectstoreapi.storage.volumeName}}
               mountPath: {{ .Values.services.objectstoreapi.environment.dina.fileStorage.root }}
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "objectstore") }}
+              {{- end }}
 
       volumes:
         - name: {{ .Values.services.objectstoreapi.storage.volumeName }}
           persistentVolumeClaim:
+            {{- if .Values.persistence.enabled }}
             claimName: {{ .Values.app.name }}-object-store-pvc
+            {{- else }}
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+            {{- end }}
         
 status: {}

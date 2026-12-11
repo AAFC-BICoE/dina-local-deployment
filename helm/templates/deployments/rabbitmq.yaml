@@ -21,6 +21,11 @@ spec:
       labels:
         app: {{ .Values.app.name }}-rabbitmq-dina
     spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      {{- if .Values.securityContextRunAsUser }}
+      securityContext:
+        runAsUser: {{ .Values.securityContextRunAsUser }}
+      {{- end }}
       hostname: rabbit-dina-node-1
       containers:
         - name: rabbitmq-dina
@@ -48,16 +53,31 @@ spec:
           volumeMounts:
             - name: rabbit-data-pv-1
               mountPath: /var/lib/rabbitmq
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "rabbitmqData") }}
+              {{- end }}
             - name: rabbit-logs-pv
               mountPath: /var/log/rabbitmq
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "rabbitmqLogs") }}
+              {{- end }}
             - name: rabbit-plugins
               mountPath: /etc/rabbitmq/enabled_plugins
               subPath: enabled_plugins
       volumes:
+        {{- if .Values.persistence.enabled }}
         - name: rabbit-data-pv-1
           emptyDir: {}
         - name: rabbit-logs-pv
           emptyDir: {}
+        {{- else }}
+        - name: rabbit-data-pv-1
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+        - name: rabbit-logs-pv
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+        {{- end }}
         - name: rabbit-plugins
           configMap:
             name: rabbitmq-plugins-conf

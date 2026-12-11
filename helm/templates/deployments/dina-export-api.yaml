@@ -21,6 +21,11 @@ spec:
       labels:
         app: {{ .Values.app.name }}-{{ .Values.global.environment.config.dina_export_api.label }}
     spec:
+      serviceAccountName: {{ .Values.serviceAccountName }}
+      {{- if .Values.securityContextRunAsUser }}
+      securityContext:
+        runAsUser: {{ .Values.securityContextRunAsUser }}
+      {{- end }}
       initContainers:
         {{- include "dina-helm.initContainer.checkDb" . | nindent 8 }}
         {{- include "dina-helm.initContainer.initDb" (dict "root" . "serviceKey" "dinaexportapi" "environmentKey" "dina_export_api" "shortName" "export") | nindent 8 }}
@@ -99,8 +104,14 @@ spec:
           volumeMounts:
             - name: dina-export-pv
               mountPath: /tmp/templates
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "exportTemplates") }}
+              {{- end }}
             - name: es-certs
               mountPath: /app/certs
+              {{- if not .Values.persistence.enabled }}
+              subPath: {{ include "dina-helm.persistence.subPath" (list . "esCerts") }}
+              {{- end }}
           resources:
             requests:
               memory: {{ .Values.resources.dinaexportapi.requests.memory }}
@@ -110,8 +121,17 @@ spec:
               cpu: {{ .Values.resources.dinaexportapi.limits.cpu }}
       volumes:
         - name: dina-export-pv
+          {{- if .Values.persistence.enabled }}
           emptyDir: {}
+          {{- else }}
+          persistentVolumeClaim:
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+          {{- end }}
         - name: es-certs
           persistentVolumeClaim:
+            {{- if .Values.persistence.enabled }}
             claimName: es-certs-{{ .Values.app.name }}-elasticsearch-dina-0
+            {{- else }}
+            claimName: {{ include "dina-helm.persistence.pvcName" . }}
+            {{- end }}
 status: {}

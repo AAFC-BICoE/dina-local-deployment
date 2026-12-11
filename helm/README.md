@@ -66,6 +66,31 @@ To remove the chart:
 
 `helm uninstall dina-helm`
 
+### LDAP Federation Support (optional)
+
+To let users log in to Keycloak with an LDAP account:
+
+1. Put the LDAP server's CA certificate (`.pem`) in `helm/config/keycloak-certificates`.
+
+2. In your override values file, set `global.environment.config.keycloak.ldap.enabled: true`. Check `username_attribute`: it becomes the Keycloak username, so keep it matching the existing usernames.
+
+Here is an example of what your override file can include:
+
+```yaml
+global:
+  environment:
+    config:
+      keycloak:
+        ldap:
+          enabled: true
+          provider_name: ldap-example
+          connection_url: ldaps://ldap.example.org
+          users_dn: cn=users,cn=accounts,dc=example,dc=org
+          username_attribute: uid
+```
+
+3. `helm upgrade dina-helm ./helm -f helm/values.yaml -f helm/ldap-values-override.yaml`. The `keycloak-ldap` Job adds an LDAP provider named `provider_name` to the `dina` realm. It does nothing if a provider with that name already exists, so change an existing provider in the admin console (under User federation).
+
 
 ### Deploying chart in OKD environment or alternative environments.
 
@@ -191,12 +216,13 @@ In order to use local images with MiniKube you will need to run the following co
 
 `minikube image load object-store-api:dev`
 
-Then it can be changed in the values.yaml file:
+Then it can be changed in the values.yaml file (images are top-level keys, one per module):
 
 ```yaml
-services:
-  objectstoreapi:
-    image: dina-db-init-container:dev
+objectstoreapi:
+  image:
+    repository: dina-db-init-container
+    tag: dev
 ```
 
 ### Mounting Directories
@@ -227,6 +253,100 @@ minikube mount ./sql-dump:/opt/pgrestore/data/
           hostPath:
             path: "/opt/pgrestore/data/"
 ```
+
+### Persistent storage / GPSC shared storage (OpenShift)
+
+By default the chart creates and owns all of its own storage. Set `persistence.enabled: false` in 
+`values.yaml` to instead mount one existing PVC (`persistence.pvcName`) for every volume, isolated 
+from each other by `subPath`.
+
+The GPSC also requires a specific service account (`serviceAccountName`) and a UID for the run as 
+user security context (`securityContextRunAsUser`).
+
+An override file should be provided that supplies the following:
+
+```yaml
+global:
+  environment:
+    isOpenShift: true
+
+serviceAccountName: REPLACE_ME
+securityContextRunAsUser: REPLACE_ME
+
+persistence:
+  enabled: false
+  pvcName: REPLACE_ME # mount name
+  subPathPrefix: REPLACE_ME # instance folder in the PVC, e.g. dina-test
+```
+
+A full template is provided in `helm/openshift.yaml` (keep the real copy with credentials out of this repo):
+
+```bash
+helm install dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml
+```
+
+#### Migrating existing data to the shared PVC
+
+Only the database and the object store files need to be moved:
+
+| Data | Previous location | Action |
+|---|---|---|
+| PostgreSQL (all modules + Keycloak) | PVC `postgres-data-<release>-dina-db-0` | Dump database and restore |
+| Object store files | PVC `<release>-object-store-pvc` | Copy files over to new directory |
+| Elasticsearch data | PVC `es-data-<release>-elasticsearch-dina-0` | Rebuild the index from the database, no need to copy it over. |
+| Elasticsearch certs | PVC `es-certs-<release>-elasticsearch-dina-0` | Regenerated or reconfigured. |
+
+1. Scale the old deployment down so nothing is written during the copy. Keep `dina-db` running, it is 
+needed for the dump:
+
+```bash
+oc scale deploy --all --replicas=0
+oc scale sts dina-helm-elasticsearch-dina --replicas=0
+```
+
+2. Dump the database with `pg_dumpall` (see [Restore Database Dump](#restore-database-dump-and-reset-user-credentials)), 
+then scale `dina-db` down too:
+
+```bash
+oc exec dina-helm-dina-db-0 -- pg_dumpall -U pguser > dina_backup.sql
+oc scale sts dina-helm-dina-db --replicas=0
+```
+
+3. Create the folders in the shared PVC and copy the object store files.
+
+4. When switching an existing release in place, the statefulsets need to be deleted first since their 
+`volumeClaimTemplates` cannot be changed. Their old PVCs are kept:
+
+```bash
+oc delete sts dina-helm-dina-db dina-helm-elasticsearch-dina --cascade=orphan
+```
+
+When installing into a new namespace instead, copy the old secrets (`dina-db-secret`, `keycloak-db-secret`, 
+`keycloak-admin-secret`, `elasticsearch-secret` and every `*-datasource-secret` / `*-liquibase-secret`) into it before 
+installing. The restored database keeps the old passwords, so the APIs can't connect if new secrets are generated.
+
+5. Deploy with the OpenShift and restore override files:
+
+```bash
+helm upgrade --install dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml -f helm/restore-db.yaml
+```
+
+While `restore_db` is enabled, all deployments stay at 0 replicas. The `db-restore-job` logs will show a few 
+`already exists` errors (`database "dina"`, `database "template_postgis"`, `schema "tiger"`, `schema "topology"`), 
+these are expected.
+
+6. Once the job is completed, upgrade again without the restore file to start the application:
+
+```bash
+helm upgrade dina-helm ./helm -f helm/values.yaml -f helm/openshift.yaml
+```
+
+7. Rebuild the Elasticsearch index by using the reindex endpoints. Can be done in the UI as a dina admin.
+
+8. Check the records and file downloads in the UI before deleting the old PVCs. The object store PVC has 
+`helm.sh/resource-policy: keep`, so Helm will not delete it.
+
+9. Once determined safe to delete, the old volumes can be deleted in OpenShift.
 
 ### Helm Deployment particularities
 

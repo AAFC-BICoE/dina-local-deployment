@@ -8,11 +8,12 @@ spec:
     spec:
       initContainers:
         - name: check-db
-          image: {{ .Values.services.initdb.image }}
+          image: {{ include "dina-helm.build-image-name" .Values.initdb.image | quote }}
+          imagePullPolicy: {{ .Values.initdb.image.pullPolicy | default "IfNotPresent" | quote }}
           command:
             - sh
             - -c
-            - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }}; do echo waiting for database; sleep 10; done;
+            - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }} -U {{ tpl .Values.services.initdb.environment.POSTGRES_USER . }}; do echo waiting for database; sleep 10; done;
           resources:
             requests:
               memory: {{ .Values.resources.initcontainers.requests.memory }}
@@ -46,7 +47,8 @@ spec:
         {{- end}}
       containers:
         - name: restore-db
-          image: {{ .Values.services.initdb.image }}
+          image: {{ include "dina-helm.build-image-name" .Values.initdb.image | quote }}
+          imagePullPolicy: {{ .Values.initdb.image.pullPolicy | default "IfNotPresent" | quote }}
           env:
           # Database Connection:
           - name: POSTGRES_HOST

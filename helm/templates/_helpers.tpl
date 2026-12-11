@@ -39,7 +39,7 @@ Usage: {{ include "dina-helm.build-image-name" .Values.agentapi }}
   command:
     - sh
     - -c
-    - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }}; do echo waiting for database; sleep 10; done;
+    - until pg_isready -h {{ tpl .Values.services.initdb.environment.POSTGRES_HOST . }} -U {{ tpl .Values.services.initdb.environment.POSTGRES_USER . }}; do echo waiting for database; sleep 10; done;
   resources:
     {{- toYaml .Values.resources.initcontainers | nindent 4 }}
 {{- end -}}
@@ -112,4 +112,21 @@ Usage: {{ include "dina-helm.build-image-name" .Values.agentapi }}
   {{- end }}
   resources:
     {{- toYaml $root.Values.resources.initcontainers | nindent 4 }}
+{{- end -}}
+
+
+{{/*
+Existing PVC shared by every volume when persistence.enabled is false.
+*/}}
+{{- define "dina-helm.persistence.pvcName" -}}
+{{- required "persistence.pvcName is required when persistence.enabled is false" .Values.persistence.pvcName -}}
+{{- end -}}
+
+{{/*
+subPath of a volume in the shared PVC, prefixed with persistence.subPathPrefix when set (e.g. dina-test/postgres-data).
+*/}}
+{{- define "dina-helm.persistence.subPath" -}}
+{{- $root := index . 0 -}}
+{{- $subPath := (index $root.Values.persistence (index . 1)).subPath -}}
+{{- with $root.Values.persistence.subPathPrefix }}{{ trimSuffix "/" . }}/{{ end }}{{ $subPath }}
 {{- end -}}
