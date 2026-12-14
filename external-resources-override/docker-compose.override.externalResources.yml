@@ -1,0 +1,17 @@
+# Lets the object-store-api read and export externally hosted resources (file: URLs in
+# resourceExternalURL). Enable it by adding this file to DINA_CONFIGS in start_stop_dina.sh.
+# Values come from .env (see .env.example), with the defaults below.
+#
+# EXTERNAL_RESOURCE_STORED_PATH: mount point recorded in resourceExternalURL (the alias)
+# EXTERNAL_RESOURCE_HOST_PATH:   folder on this machine, mounted read-only
+# EXTERNAL_RESOURCE_MOUNT_PATH:  where the folder is mounted in the container (active mount point).
+#                                Use the same path as on the host if symbolic links use absolute paths.
+# EXTERNAL_RESOURCE_FOLLOW_SYMLINKS: allow symbolic links to point outside of the mount point
+#                                (their target must be mounted too)
+services:
+  object-store-api:
+    environment:
+      - "dina.fileStorage.externalResourceMounts[${EXTERNAL_RESOURCE_STORED_PATH:-/gpfs/fs7/grdi/genarcc}]=${EXTERNAL_RESOURCE_MOUNT_PATH:-/mnt/external-resources}"
+      - "dina.fileStorage.externalResourceFollowSymlinks=${EXTERNAL_RESOURCE_FOLLOW_SYMLINKS:-false}"
+    volumes:
+      - "${EXTERNAL_RESOURCE_HOST_PATH:-./object-store-external}:${EXTERNAL_RESOURCE_MOUNT_PATH:-/mnt/external-resources}:ro"

@@ -24,6 +24,7 @@ DINA_CONFIGS+=('docker-compose.local.yml')
 #DINA_CONFIGS+=('docker-compose.debug.yml')
 #DINA_CONFIGS+=('message-producing-override/docker-compose.override.messageProducer.yml')
 #DINA_CONFIGS+=('persistence-override/docker-compose.override.persistence.yml')
+#DINA_CONFIGS+=('external-resources-override/docker-compose.override.externalResources.yml')
 #DINA_CONFIGS+=('keycloak/docker-compose.enable-dev-user.yml')
 
 # Convert arrays to comma-separated strings
