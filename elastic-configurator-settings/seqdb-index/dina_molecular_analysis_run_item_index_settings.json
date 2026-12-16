@@ -8,12 +8,63 @@
   "mappings": {
     "_meta": {
       "version": {
-        "number": "1.0"
+        "number": "1.1"
       }
     },
     "date_detection": true,
     "numeric_detection": true,
     "dynamic_templates": [
+      {
+        "tabular_result_integer": {
+          "path_match": ".*tabularResults\\.records\\..*_integer",
+          "match_pattern": "regex",
+          "mapping": {
+            "type": "integer"
+          }
+        }
+      },
+      {
+        "tabular_result_date": {
+          "path_match": ".*tabularResults\\.records\\..*_date",
+          "match_pattern": "regex",
+          "mapping": {
+            "type": "date"
+          }
+        }
+      },
+      {
+        "tabular_result_bool": {
+          "path_match": ".*tabularResults\\.records\\..*_bool",
+          "match_pattern": "regex",
+          "mapping": {
+            "type": "boolean"
+          }
+        }
+      },
+      {
+        "tabular_result_decimal": {
+          "path_match": ".*tabularResults\\.records\\..*_decimal",
+          "match_pattern": "regex",
+          "mapping": {
+            "type": "float"
+          }
+        }
+      },
+      {
+        "tabular_result_default": {
+          "path_match": ".*tabularResults\\.records\\..*",
+          "match_pattern": "regex",
+          "mapping": {
+            "type": "text",
+            "fields": {
+              "keyword": {
+                "type": "keyword",
+                "ignore_above": 256
+              }
+            }
+          }
+        }
+      },
       {
         "includes_as_nested": {
           "match_mapping_type": "object",
@@ -110,6 +161,42 @@
                     }
                   }
                 }
+              },
+              "quality-control": {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "type": {
+                        "type": "constant_keyword",
+                        "value": "quality-control"
+                      }
+                    }
+                  }
+                }
+              },
+              "generic-molecular-analysis-item": {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "type": {
+                        "type": "constant_keyword",
+                        "value": "generic-molecular-analysis-item"
+                      }
+                    }
+                  }
+                }
+              },
+              "generic-molecular-analysis": {
+                "properties": {
+                  "data": {
+                    "properties": {
+                      "type": {
+                        "type": "constant_keyword",
+                        "value": "generic-molecular-analysis"
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -136,6 +223,15 @@
               "qcType": {
                 "type": "keyword"
               },
+              "analysisType": {
+                "type": "text",
+                "fields": {
+                  "keyword": {
+                    "type": "keyword",
+                    "ignore_above": 256
+                  }
+                }
+              },
               "createdBy": {
                 "type": "text",
                 "fields": {
@@ -149,8 +245,12 @@
                 "type": "date"
               },
               "tabularResults": {
-                "type": "object",
-                "enabled": false
+                "properties": {
+                  "records": {
+                    "type": "nested",
+                    "dynamic": true
+                  }
+                }
               }
             }
           }
