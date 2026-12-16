@@ -376,6 +376,22 @@ services:
         fileStorage:
           implementation: FS
           root: /object-store-storage
+          # Externally hosted resources (file: URLs in resourceExternalURL), off by default.
+          externalResources:
+            enabled: false
+            # Allow symbolic links under a mount point to point outside of it (target must be mounted too).
+            followSymlinks: false
+            # storedPath: mount point recorded in resourceExternalURL (the alias, never changes).
+            #             Leave it out to only mount the folder (e.g. targets of symbolic links).
+            # mountPath:  where it is mounted in the pod (active mount point). Use the same path as
+            #             hostPath if symbolic links use absolute paths.
+            # hostPath:   the folder on the node, mounted read-only. It must exist.
+            # Local Minikube: run `minikube mount ./object-store-external:/object-store-external` first.
+            mounts:
+              - name: genarcc
+                storedPath: /gpfs/fs7/grdi/genarcc
+                mountPath: /mnt/genarcc
+                hostPath: /object-store-external
       s3:
         secretKey: ""
         accessKey: ""

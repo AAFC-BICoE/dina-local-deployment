@@ -101,6 +101,24 @@ spec:
               {{- end }}
             - name: JDK_JAVA_OPTIONS
               value: "{{ .Values.services.objectstoreapi.config.java_opts }}"
+            {{- with .Values.services.objectstoreapi.environment.dina.fileStorage.externalResources }}
+            {{- if .enabled }}
+            {{- /* Map of stored mount point -> active mount point. JSON keeps the "/" in the [] keys.
+                   Entries without storedPath are only mounted (e.g. symbolic link targets). */}}
+            {{- $mounts := dict }}
+            {{- range .mounts }}
+            {{- if .storedPath }}
+            {{- $_ := set $mounts (printf "[%s]" .storedPath) .mountPath }}
+            {{- end }}
+            {{- end }}
+            {{- if $mounts }}
+            - name: SPRING_APPLICATION_JSON
+              value: {{ dict "dina" (dict "fileStorage" (dict "externalResourceMounts" $mounts)) | toJson | quote }}
+            {{- end }}
+            - name: DINA_FILESTORAGE_EXTERNALRESOURCEFOLLOWSYMLINKS
+              value: {{ .followSymlinks | default false | quote }}
+            {{- end }}
+            {{- end }}
           readinessProbe:
             tcpSocket:
               port: 8080
@@ -117,10 +135,25 @@ spec:
           volumeMounts:
             - name: {{.Values.services.objectstoreapi.storage.volumeName}}
               mountPath: {{ .Values.services.objectstoreapi.environment.dina.fileStorage.root }}
+            {{- if .Values.services.objectstoreapi.environment.dina.fileStorage.externalResources.enabled }}
+            {{- range .Values.services.objectstoreapi.environment.dina.fileStorage.externalResources.mounts }}
+            - name: external-{{ .name }}
+              mountPath: {{ .mountPath }}
+              readOnly: true
+            {{- end }}
+            {{- end }}
 
       volumes:
         - name: {{ .Values.services.objectstoreapi.storage.volumeName }}
           persistentVolumeClaim:
             claimName: {{ .Values.app.name }}-object-store-pvc
-        
+        {{- if .Values.services.objectstoreapi.environment.dina.fileStorage.externalResources.enabled }}
+        {{- range .Values.services.objectstoreapi.environment.dina.fileStorage.externalResources.mounts }}
+        - name: external-{{ .name }}
+          hostPath:
+            path: {{ .hostPath }}
+            type: Directory
+        {{- end }}
+        {{- end }}
+
 status: {}
