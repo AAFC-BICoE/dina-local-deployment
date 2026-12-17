@@ -79,6 +79,10 @@ spec:
               value: {{ .Values.services.elasticconfigurator.environment.DINA_MOLECULAR_ANALYSIS_RUN_ITEM_INDEX_NAME }}
             - name: DINA_MOLECULAR_ANALYSIS_RUN_ITEM_INDEX_SETTINGS_FILE
               value: {{ .Values.services.elasticconfigurator.environment.DINA_MOLECULAR_ANALYSIS_RUN_ITEM_INDEX_SETTINGS_FILE }}
+            - name: DINA_SITE_INDEX_NAME
+              value: {{ .Values.services.elasticconfigurator.environment.DINA_SITE_INDEX_NAME }}
+            - name: DINA_SITE_INDEX_SETTINGS_FILE
+              value: {{ .Values.services.elasticconfigurator.environment.DINA_SITE_INDEX_SETTINGS_FILE }}
           resources:
             requests:
               memory: {{ .Values.resources.searchcli.requests.memory }}
@@ -170,6 +174,8 @@ spec:
               path: dina_collecting_event_index_settings.json
             - key: dina_molecular_analysis_run_item_index_settings.json
               path: seqdb-index/dina_molecular_analysis_run_item_index_settings.json
+            - key: dina_site_index_settings.json
+              path: dina_site_index_settings.json
         - name: es-certs
           persistentVolumeClaim:
             claimName: es-certs-{{ .Values.app.name }}-elasticsearch-dina-0
