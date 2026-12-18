@@ -47,13 +47,12 @@ keycloak:
   image:
     registry: quay.io
     repository: keycloak/keycloak
-    tag: "26.8.2"
+    tag: "26.8.3"
     pullPolicy: IfNotPresent
 elasticsearchdina:
   image:
     registry: docker.elastic.co
     repository: elasticsearch/elasticsearch
-    # Upgrade in steps: 8.18.x -> 8.19.x -> 9.2.8, see docs/elasticsearch-9-upgrade.md
     tag: "9.2.8"
     pullPolicy: IfNotPresent
 elasticconfigurator:
