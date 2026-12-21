@@ -6,7 +6,7 @@ x-tomcat-threads: &tomcat-threads
 services:
   # Nextjs's dev-mode server that hot-reloads the UI source code.
   dina-ui-dev-server:
-    image: node:22
+    image: node:24
     volumes:
       - "${DINA_UI_REPO_DIRECTORY}:/dina-ui"
     stop_signal: SIGKILL
