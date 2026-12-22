@@ -1,0 +1,57 @@
+{{- with .Values.global.environment.config.keycloak }}
+{{- if .ldap.enabled }}
+# Adds the LDAP user federation provider to the dina realm (config/scripts/configure-ldap.sh).
+# Runs on every install/upgrade. The script does nothing if the provider already exists.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ $.Values.app.name }}-keycloak-ldap-{{ $.Release.Revision }}
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: configure-ldap
+          {{- with $.Values.keycloak.image }}
+          image: {{ include "dina-helm.build-image-name" . | quote }}
+          imagePullPolicy: {{ .pullPolicy | default "IfNotPresent" | quote }}
+          {{- end }}
+          command: ["/bin/bash", "/opt/keycloak/scripts/configure-ldap.sh"]
+          env:
+            - name: KEYCLOAK_URL
+              value: "http://{{ .service }}:8080{{ $.Values.global.endpoints.keycloakPath }}"
+            - name: KEYCLOAK_ADMIN
+              value: {{ .keycloak_admin | quote }}
+            - name: KEYCLOAK_ADMIN_PASSWORD
+              {{- if not .keycloak_admin_password }}
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-admin-secret
+                  key: password
+              {{- else }}
+              value: {{ tpl $.Values.services.keycloak.environment.KEYCLOAK_ADMIN_PASSWORD $ | quote }}
+              {{- end }}
+            - name: KEYCLOAK_REALM
+              value: {{ required "keycloak.realm is required" $.Values.global.environment.keycloak.realm | quote }}
+            - name: LDAP_PROVIDER_NAME
+              value: {{ required "keycloak.ldap.provider_name is required" .ldap.provider_name | quote }}
+            - name: LDAP_CONNECTION_URL
+              value: {{ required "keycloak.ldap.connection_url is required" .ldap.connection_url | quote }}
+            - name: LDAP_USERS_DN
+              value: {{ required "keycloak.ldap.users_dn is required" .ldap.users_dn | quote }}
+            - name: LDAP_USERNAME_ATTRIBUTE
+              value: {{ required "keycloak.ldap.username_attribute is required" .ldap.username_attribute | quote }}
+          resources:
+            {{- toYaml $.Values.resources.initcontainers | nindent 12 }}
+          volumeMounts:
+            - name: keycloak-scripts
+              mountPath: /opt/keycloak/scripts
+      volumes:
+        - name: keycloak-scripts
+          configMap:
+            name: scripts-configmap
+{{- end }}
+{{- end }}
